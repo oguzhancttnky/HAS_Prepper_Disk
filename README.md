@@ -84,6 +84,11 @@ sudo ./scripts/download-content.sh
 sudo ./scripts/download-pdfs.sh
 ```
 
+**5c. Offline translation.** Installs English ↔ Turkish machine translation (Argos Translate models with CTranslate2, about 350 MB) at **http://box.lan/ceviri**. Paste an English article from the library and read it in Turkish. It uses no CPU while idle.
+```bash
+sudo ./scripts/install-translate.sh
+```
+
 **6. Maps.** New installs get the whole-world OpenStreetMap at street and building level (about 89 GB, zooms in to level 18), city search and low-resolution satellite imagery (settings in `config/iiab-overrides.yml`). On an existing install, or to finish an interrupted map download, run the script below inside `tmux`; it downloads about 90 GB and can take hours. Re-running resumes the download.
 ```bash
 sudo ./scripts/install-maps.sh
@@ -125,6 +130,7 @@ scripts/setup-ssd.sh       mounts the SSD at /library
 scripts/download-content.sh  downloads/updates ZIM files from Kiwix
 scripts/download-pdfs.sh     downloads Turkish PDFs, builds the /kitaplik page (list: config/pdf-tr.conf)
 scripts/install-maps.sh      installs the whole-world OpenStreetMap (~90 GB)
+scripts/install-translate.sh installs offline English <-> Turkish translation at /ceviri (~350 MB)
 scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
@@ -232,6 +238,11 @@ sudo ./scripts/download-content.sh
 sudo ./scripts/download-pdfs.sh
 ```
 
+**5c. İnternetsiz çeviri.** İngilizce ↔ Türkçe makine çevirisini (Argos Translate modelleri ve CTranslate2, yaklaşık 350 MB) **http://box.lan/ceviri** adresine kurar. Kütüphanedeki İngilizce bir yazıyı yapıştırıp Türkçesini okuyabilirsin. Boştayken işlemci harcamaz.
+```bash
+sudo ./scripts/install-translate.sh
+```
+
 **6. Haritalar.** Yeni kurulumda tüm dünya OpenStreetMap haritası sokak ve bina seviyesinde (yaklaşık 89 GB, zoom 18'e kadar), şehir araması ve düşük çözünürlüklü uydu görüntüsüyle birlikte gelir (ayarlar: `config/iiab-overrides.yml`). Kurulu bir kutuda ya da yarıda kalan harita indirmesini tamamlamak için aşağıdaki betiği `tmux` içinde çalıştır. Yaklaşık 90 GB indirir ve saatler sürebilir; tekrar çalıştırınca kaldığı yerden devam eder.
 ```bash
 sudo ./scripts/install-maps.sh
@@ -273,6 +284,7 @@ scripts/setup-ssd.sh         SSD'yi /library klasörüne bağlar
 scripts/download-content.sh  Kiwix'ten ZIM dosyalarını indirir/günceller
 scripts/download-pdfs.sh     Türkçe PDF'leri indirir, /kitaplik sayfasını üretir (liste: config/pdf-tr.conf)
 scripts/install-maps.sh      tüm dünya OpenStreetMap haritasını kurar (~90 GB)
+scripts/install-translate.sh internetsiz İngilizce <-> Türkçe çeviriyi /ceviri adresine kurar (~350 MB)
 scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
