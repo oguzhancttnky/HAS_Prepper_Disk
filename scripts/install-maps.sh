@@ -11,7 +11,8 @@
 #   sudo apt install -y tmux && tmux        (sonra / then)  sudo ./scripts/install-maps.sh
 #   Bağlantı koparsa / if disconnected:  tmux attach
 #
-# Kullanım / usage:  sudo ./scripts/install-maps.sh
+# Kullanım / usage:  sudo ./scripts/install-maps.sh [--yes]
+#   --yes: soru sorma (tmux uyarısı) / don't ask (tmux warning)
 set -euo pipefail
 
 [ "$EUID" -eq 0 ] || { echo "sudo ile çalıştır / run with sudo" >&2; exit 1; }
@@ -23,11 +24,20 @@ NEED_GB=95   # ~89 GB vektör + ~1,2 GB uydu + pay / vector + satellite + headro
 if [ ! -f "$VARS" ] || [ ! -x "$IIAB/runrole" ]; then
   echo "Internet-in-a-Box kurulu değil / not installed. Önce / first: sudo ./install.sh" >&2; exit 1
 fi
-if [ -z "${TMUX:-}${STY:-}" ]; then
+if [ "${1:-}" != "--yes" ] && [ -z "${TMUX:-}${STY:-}" ]; then
   echo "Uyarı / warning: tmux ya da screen içinde değilsin. SSH koparsa indirme durur (tekrar çalıştırınca devam eder)."
   echo "Not inside tmux/screen: an SSH disconnect stops the download (re-running resumes it)."
   read -rp "Devam? / Continue? [e/y/N] " a
   case "$a" in e|E|y|Y) ;; *) exit 1;; esac
+fi
+
+# Eski harita sistemi (osm-vector-maps, 2020 verisi) yeni /maps sayfasında görünmez; yerini boşalt
+# The old osm-vector-maps data (2020) is not shown by /maps; free its space
+if [ -d /library/www/osm-vector-maps ]; then
+  echo ">> Eski harita siliniyor / removing old map: $(du -sh /library/www/osm-vector-maps | cut -f1) /library/www/osm-vector-maps"
+  rm -rf /library/www/osm-vector-maps
+  idx=/library/www/html/common/assets/vector-map-idx.json
+  [ -f "$idx" ] && echo '{}' > "$idx"
 fi
 
 # Yer kontrolü: zaten inmiş harita dosyaları sayılır / free-space check counts map files already downloaded
@@ -41,7 +51,7 @@ fi
 
 # Ayarları yaz / write settings
 cp "$VARS" "$VARS.bak.$(date +%Y%m%d%H%M%S)"
-grep -E '^maps_[a-z_]+:' "$REPO/config/iiab-overrides.yml" | while IFS= read -r line; do
+grep -E '^(maps|osm_vector_maps)_[a-z_]+:' "$REPO/config/iiab-overrides.yml" | while IFS= read -r line; do
   key="${line%%:*}"
   sed -i "/^${key}:/d" "$VARS"
   printf '%s\n' "$line" >> "$VARS"

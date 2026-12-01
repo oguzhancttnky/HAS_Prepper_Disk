@@ -34,6 +34,10 @@ maps_terrain_zoom: 0-none
 # Search: 165k cities and towns with population 1000+
 maps_search_engine: static
 maps_search_static_db: pop-1k-cities
+# Eski harita sistemi (admin sayfasındaki harita indirme, 2020 verisi) kapalı; /maps onun yerini aldı
+# Old map system (admin console map downloads, 2020 data) is off; /maps replaces it
+osm_vector_maps_install: False
+osm_vector_maps_enabled: False
 
 # Kolibri (offline lessons)
 kolibri_install: True
