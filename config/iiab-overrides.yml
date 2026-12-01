@@ -41,9 +41,17 @@ maps_search_static_db: pop-1k-cities
 osm_vector_maps_install: False
 osm_vector_maps_enabled: False
 
-# Kolibri (offline lessons)
-kolibri_install: True
-kolibri_enabled: True
+# Powerbank'le çalışırken boşa güç harcamasın diye kullanılmayan servisler kapalı
+# Unused services are off to save power when running on a power bank
+# Kolibri (offline dersler / offline lessons)
+kolibri_install: False
+kolibri_enabled: False
+# Calibre-Web (e-kitap kütüphanesi; PDF'ler /kitaplik'te / PDFs live in /kitaplik)
+calibreweb_install: False
+calibreweb_enabled: False
+# Transmission (torrent)
+transmission_install: False
+transmission_enabled: False
 
 # Admin console (content downloads from the browser)
 admin_console_install: True
