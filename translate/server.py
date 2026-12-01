@@ -40,14 +40,45 @@ _SENT = re.compile(r"(?<=[.!?…])\s+")
 _END = ".!?…:;"
 
 
-def _one(sp, tr, sent):
-    # Model noktasız tek kelimeyi sözlük maddesi sanıp tekrarlıyor ("Su su su..."): nokta ekleyip sonra sil.
-    # Without a full stop the model treats a lone word as a dictionary entry and repeats it.
-    added = sent[-1] not in _END
-    src = sp.encode(sent + "." if added else sent, out_type=str)
+def _run(sp, tr, text):
+    src = sp.encode(text, out_type=str)
     res = tr.translate_batch([src], beam_size=4, replace_unknowns=True, repetition_penalty=1.3,
                              no_repeat_ngram_size=3, max_decoding_length=min(256, 2 * len(src) + 8))
-    out = sp.decode(res[0].hypotheses[0]).strip()
+    return sp.decode(res[0].hypotheses[0]).strip()
+
+
+def _lower_first(s, pair):
+    # "CPR", "NHS" gibi kısaltmalara dokunma / leave acronyms alone
+    if len(s) > 1 and s[1].isupper():
+        return s
+    c = s[0]
+    if pair == "tr_en":
+        c = {"I": "ı", "İ": "i"}.get(c, c.lower())
+    elif not (c == "I" and (len(s) == 1 or not s[1].isalpha())):  # İngilizce "I" zamiri kalsın
+        c = c.lower()
+    return c + s[1:]
+
+
+def _norm(s):
+    return re.sub(r"[\W_]+", "", s).casefold()
+
+
+def _one(sp, tr, sent, pair):
+    # Model noktasız tek kelimeyi sözlük maddesi sanıp tekrarlıyor ("Su su su..."): nokta ekle, sonra sil.
+    # Without a full stop the model treats a lone word as a dictionary entry and repeats it.
+    added = sent[-1] not in _END
+    text = sent + "." if added else sent
+    # Büyük harfle başlayan kısa ifadeyi özel isim sanıp çevirmiyor ("Observe" -> "Observe",
+    # "Şişlik" -> "Stolen"); kısa ifadede ilk harfi küçült, uzun cümlede yalnızca kopyalarsa küçültüp tekrar dene.
+    # Capitalised short phrases get treated as names; lowercase them, or retry long ones that came back copied.
+    if len(sent.split()) <= 3:
+        out = _run(sp, tr, _lower_first(text, pair))
+    else:
+        out = _run(sp, tr, text)
+        if _norm(out) == _norm(text):
+            out = _run(sp, tr, _lower_first(text, pair))
+    if sent[0].isupper() and out:
+        out = out[0].upper() + out[1:]
     return out[:-1].rstrip() if added and out.endswith(".") else out
 
 
@@ -56,7 +87,7 @@ def translate(text, pair):
     out = []
     for para in text.split("\n"):
         sents = [s for s in _SENT.split(para.strip()) if s]
-        out.append(" ".join(_one(sp, tr, s) for s in sents))
+        out.append(" ".join(_one(sp, tr, s, pair) for s in sents))
     return "\n".join(out)
 
 
