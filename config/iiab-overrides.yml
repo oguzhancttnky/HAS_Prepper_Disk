@@ -36,6 +36,8 @@ maps_search_engine: static
 maps_search_static_db: pop-1k-cities
 # Eski harita sistemi (admin sayfasındaki harita indirme, 2020 verisi) kapalı; /maps onun yerini aldı
 # Old map system (admin console map downloads, 2020 data) is off; /maps replaces it
+# Daha önce kurulduysa install-maps.sh _install'ı True bırakır (IIAB kaldırmayı desteklemez)
+# If it was installed before, install-maps.sh keeps _install True (IIAB has no uninstall)
 osm_vector_maps_install: False
 osm_vector_maps_enabled: False
 

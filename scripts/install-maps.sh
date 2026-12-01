@@ -53,6 +53,11 @@ fi
 cp "$VARS" "$VARS.bak.$(date +%Y%m%d%H%M%S)"
 grep -E '^(maps|osm_vector_maps)_[a-z_]+:' "$REPO/config/iiab-overrides.yml" | while IFS= read -r line; do
   key="${line%%:*}"
+  # IIAB kaldırmayı desteklemez: eski sistem bir kez kurulduysa _install True kalmalı (_enabled False yeter)
+  # IIAB doesn't support uninstalls: once installed, _install must stay True (_enabled False is enough)
+  if [ "$key" = osm_vector_maps_install ] && grep -q '^osm_vector_maps_installed:' /etc/iiab/iiab_state.yml 2>/dev/null; then
+    line="osm_vector_maps_install: True"
+  fi
   sed -i "/^${key}:/d" "$VARS"
   printf '%s\n' "$line" >> "$VARS"
   echo "   $line"
@@ -63,7 +68,12 @@ rm -f /library/www/maps/maps-catalog-global-orig.json
 
 echo ">> Harita modülü yeniden kuruluyor / reinstalling the maps role (saatler sürebilir / may take hours)"
 cd "$IIAB"
-./runrole --reinstall maps
+# --reinstall yalnız harita modülü daha önce kurulduysa geçerli / --reinstall only works if the role was installed
+if grep -q '^maps_' /etc/iiab/iiab_state.yml 2>/dev/null; then
+  ./runrole --reinstall maps
+else
+  ./runrole maps
+fi
 
 echo ">> Kurulan harita dosyaları / installed map files:"
 find /library/maps /library/www/maps -maxdepth 2 -name '*.pmtiles' -size +100M -exec ls -lh {} + 2>/dev/null | awk '{print "   " $5 "  " $NF}'
