@@ -74,12 +74,20 @@ sudo ./install.sh
 ```
 During the install Internet-in-a-Box asks three things of its own: a new password for the `iiab-admin` user (used for `http://<pi-ip>/admin`, write it down), a key press to confirm you will re-run the command if something goes wrong, and at the end Enter to reboot. After the reboot run `sudo ./install.sh` once more; it skips the finished part and installs the homepage.
 
-**5. Download content.** Edit `config/content.conf` to choose what to download, then run the script below. The defaults need about 160 GB, and downloads can take many hours. If a download is interrupted, re-run the script and it resumes. The script looks up the newest version of each ZIM in the Kiwix catalog, checks free disk space before each download and verifies every file against its SHA-256 checksum.
+**5. Download content.** Edit `config/content.conf` to choose what to download, then run the script below. The default list is chosen for blackouts and disasters and needs about 20 GB; lines that do not serve that are commented out and can be re-enabled. If a download is interrupted, re-run the script and it resumes. The script looks up the newest version of each ZIM in the Kiwix catalog, checks free disk space before each download and verifies every file against its SHA-256 checksum.
 ```bash
 sudo ./scripts/download-content.sh
 ```
 
-**6. Maps.** Open `http://<pi-ip>/admin` (user `iiab-admin`), go to the maps section of the **Install Content** menu and choose the regions you want.
+**5b. Turkish PDF library.** Downloads the Turkish PDFs in `config/pdf-tr.conf` (first aid, blackouts and heating, carbon monoxide, earthquake preparedness, water and hygiene, chronic illness, babies and children, mental health; about 120 MB) and builds a categorized, searchable page at **http://box.lan/kitaplik**. Add lines to the list and re-run; finished files are skipped.
+```bash
+sudo ./scripts/download-pdfs.sh
+```
+
+**6. Maps.** New installs get the whole-world OpenStreetMap at street and building level (about 89 GB, zooms in to level 18), city search and low-resolution satellite imagery (settings in `config/iiab-overrides.yml`). On an existing install, or to finish an interrupted map download, run the script below inside `tmux`; it downloads about 90 GB and can take hours. Re-running resumes the download.
+```bash
+sudo ./scripts/install-maps.sh
+```
 
 **7. Use it.** Join the Wi-Fi network you created and open **http://box.lan/home**.
 
@@ -115,6 +123,8 @@ Check now: `sudo ./scripts/disk-health.sh`. Disks behind some USB adapters don't
 install.sh                 main installer
 scripts/setup-ssd.sh       mounts the SSD at /library
 scripts/download-content.sh  downloads/updates ZIM files from Kiwix
+scripts/download-pdfs.sh     downloads Turkish PDFs, builds the /kitaplik page (list: config/pdf-tr.conf)
+scripts/install-maps.sh      installs the whole-world OpenStreetMap (~90 GB)
 scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
@@ -212,12 +222,20 @@ sudo ./install.sh
 ```
 Kurulum sırasında Internet-in-a-Box kendisi üç şey sorar: `iiab-admin` kullanıcısı için yeni bir şifre (`http://<pi-ip>/admin` girişinde kullanılır, bir yere not et), bir sorun olursa komutu tekrar çalıştıracağını onaylaman için bir tuşa basman ve en sonda yeniden başlatmak için Enter. Pi açıldıktan sonra `sudo ./install.sh` komutunu bir kez daha çalıştır; biten kısmı atlar ve ana sayfayı kurar.
 
-**5. İçerikleri indir.** Ne indirileceğini `config/content.conf` dosyasından seç, sonra aşağıdaki betiği çalıştır. Varsayılan liste yaklaşık 160 GB tutar ve indirme saatler sürebilir. İndirme yarıda kalırsa betiği tekrar çalıştırman yeterli, kaldığı yerden devam eder. Betik her ZIM'in en yeni sürümünü Kiwix kataloğundan bulur, her indirmeden önce boş alanı kontrol eder ve inen dosyayı SHA-256 özetiyle doğrular.
+**5. İçerikleri indir.** Ne indirileceğini `config/content.conf` dosyasından seç, sonra aşağıdaki betiği çalıştır. Varsayılan liste elektrik kesintisi ve afet anına göre seçildi ve yaklaşık 20 GB tutar; bu amaca hizmet etmeyen satırlar # ile kapatıldı, istersen geri açabilirsin. İndirme yarıda kalırsa betiği tekrar çalıştırman yeterli, kaldığı yerden devam eder. Betik her ZIM'in en yeni sürümünü Kiwix kataloğundan bulur, her indirmeden önce boş alanı kontrol eder ve inen dosyayı SHA-256 özetiyle doğrular.
 ```bash
 sudo ./scripts/download-content.sh
 ```
 
-**6. Haritalar.** `http://<pi-ip>/admin` adresine gir (kullanıcı adı `iiab-admin`), **Install Content** menüsündeki harita bölümüne git ve istediğin bölgeleri seç.
+**5b. Türkçe PDF kitaplığı.** `config/pdf-tr.conf` içindeki Türkçe PDF'leri (ilk yardım, elektrik kesintisi ve ısınma, karbonmonoksit, deprem hazırlığı, su ve hijyen, kronik hasta, bebek ve çocuk, ruh sağlığı; yaklaşık 120 MB) indirir ve **http://box.lan/kitaplik** sayfasını kategorili ve aranabilir biçimde üretir. Listeye satır ekleyip betiği tekrar çalıştırman yeterli; inenler atlanır.
+```bash
+sudo ./scripts/download-pdfs.sh
+```
+
+**6. Haritalar.** Yeni kurulumda tüm dünya OpenStreetMap haritası sokak ve bina seviyesinde (yaklaşık 89 GB, zoom 18'e kadar), şehir araması ve düşük çözünürlüklü uydu görüntüsüyle birlikte gelir (ayarlar: `config/iiab-overrides.yml`). Kurulu bir kutuda ya da yarıda kalan harita indirmesini tamamlamak için aşağıdaki betiği `tmux` içinde çalıştır. Yaklaşık 90 GB indirir ve saatler sürebilir; tekrar çalıştırınca kaldığı yerden devam eder.
+```bash
+sudo ./scripts/install-maps.sh
+```
 
 **7. Kullan.** Oluşturduğun Wi-Fi ağına bağlan ve **http://box.lan/home** adresini aç.
 
@@ -253,6 +271,8 @@ Hemen kontrol: `sudo ./scripts/disk-health.sh`. Bazı USB adaptörlerinin arkas�
 install.sh                   ana kurulum betiği
 scripts/setup-ssd.sh         SSD'yi /library klasörüne bağlar
 scripts/download-content.sh  Kiwix'ten ZIM dosyalarını indirir/günceller
+scripts/download-pdfs.sh     Türkçe PDF'leri indirir, /kitaplik sayfasını üretir (liste: config/pdf-tr.conf)
+scripts/install-maps.sh      tüm dünya OpenStreetMap haritasını kurar (~90 GB)
 scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)

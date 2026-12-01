@@ -23,6 +23,17 @@ kiwix_enabled: True
 # Maps (OpenStreetMap)
 maps_install: True
 maps_enabled: True
+# Tüm dünya OpenStreetMap, sokak ve bina seviyesinde (~89 GB, zoom 18'e kadar yakınlaşır)
+# Whole-world OpenStreetMap at street and building level (~89 GB, overzooms to 18)
+maps_vector_zoom: 14
+# Uydu görüntüsü: 9 = ~1,2 GB (şehir/ilçe), 11 = ~22 GB (mahalle), none = kapalı
+# Satellite imagery: 9 = ~1.2 GB, 11 = ~22 GB, none = off
+maps_satellite_zoom: 9
+maps_terrain_zoom: 0-none
+# Arama: nüfusu 1000+ olan 165 bin şehir ve kasaba (~35 MB)
+# Search: 165k cities and towns with population 1000+
+maps_search_engine: static
+maps_search_static_db: pop-1k-cities
 
 # Kolibri (offline lessons)
 kolibri_install: True
