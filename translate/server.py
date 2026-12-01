@@ -37,6 +37,18 @@ def _model(pair):
 
 # Cümle sonu: . ! ? … ardından boşluk / sentence end followed by whitespace
 _SENT = re.compile(r"(?<=[.!?…])\s+")
+_END = ".!?…:;"
+
+
+def _one(sp, tr, sent):
+    # Model noktasız tek kelimeyi sözlük maddesi sanıp tekrarlıyor ("Su su su..."): nokta ekleyip sonra sil.
+    # Without a full stop the model treats a lone word as a dictionary entry and repeats it.
+    added = sent[-1] not in _END
+    src = sp.encode(sent + "." if added else sent, out_type=str)
+    res = tr.translate_batch([src], beam_size=4, replace_unknowns=True, repetition_penalty=1.3,
+                             no_repeat_ngram_size=3, max_decoding_length=min(256, 2 * len(src) + 8))
+    out = sp.decode(res[0].hypotheses[0]).strip()
+    return out[:-1].rstrip() if added and out.endswith(".") else out
 
 
 def translate(text, pair):
@@ -44,12 +56,7 @@ def translate(text, pair):
     out = []
     for para in text.split("\n"):
         sents = [s for s in _SENT.split(para.strip()) if s]
-        if not sents:
-            out.append("")
-            continue
-        res = tr.translate_batch([sp.encode(s, out_type=str) for s in sents],
-                                 beam_size=2, max_decoding_length=256)
-        out.append(" ".join(sp.decode(r.hypotheses[0]).strip() for r in res))
+        out.append(" ".join(_one(sp, tr, s) for s in sents))
     return "\n".join(out)
 
 
