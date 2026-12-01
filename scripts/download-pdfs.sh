@@ -45,10 +45,10 @@ while IFS= read -r line; do
 
   if [ -f "$out" ]; then echo "== $title zaten var / already present"; continue; fi
   echo ">> $title"
-  if ! curl -fL --retry 3 --retry-delay 5 -m 900 -C - -sS -o "$out.part" "$url"; then
+  if ! curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 --speed-limit 1024 --speed-time 60 -m 900 -C - -sS -o "$out.part" "$url"; then
     # Sunucu devam etmeyi desteklemiyorsa baştan dene / retry from scratch if the server can't resume
     rm -f "$out.part"
-    if ! curl -fL --retry 3 --retry-delay 5 -m 900 -sS -o "$out.part" "$url"; then
+    if ! curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 --speed-limit 1024 --speed-time 60 -m 900 -sS -o "$out.part" "$url"; then
       echo "!! indirilemedi / download failed: $url"; rm -f "$out.part"; failed=1; continue
     fi
   fi
@@ -56,7 +56,7 @@ while IFS= read -r line; do
     echo "!! PDF değil, silindi / not a PDF, deleted: $url"; rm -f "$out.part"; failed=1; continue
   fi
   mv "$out.part" "$out"
-  echo "OK $((($(stat -c %s "$out") + 524287) / 1048576)) MB"
+  echo "OK $(awk -v b="$(stat -c %s "$out")" 'BEGIN{ if (b < 1048576) printf "%d KB", b/1024; else printf "%.1f MB", b/1048576 }')"
 done < "$CONF"
 
 # Listeden çıkarılan PDF'leri sil / remove PDFs that are no longer in the list
